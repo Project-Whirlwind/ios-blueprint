@@ -15,7 +15,9 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(email.waitForExistence(timeout: 10), "Login screen should appear")
         email.tap()
         email.typeText("demo@example.com")
-        let password = app.secureTextFields["login-password"]
+        // Plain text field under -ui-test; SecureField would summon the
+        // "Save Password?" sheet (see LoginView).
+        let password = app.textFields["login-password"]
         password.tap()
         password.typeText("password")
         app.buttons["login-submit"].tap()
