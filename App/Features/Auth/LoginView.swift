@@ -6,8 +6,9 @@ struct LoginView: View {
     @State private var password = ""
     @State private var signingIn = false
 
-    /// Password autofill triggers a system "Save password?" sheet that makes
-    /// UI tests flaky; tests launch with -ui-test to suppress the content types.
+    /// Secure text entry triggers the system "Save Password?" sheet at
+    /// unpredictable times, which makes UI tests flaky on every OS version we
+    /// tried; tests launch with -ui-test to get a plain text field instead.
     private var isUITest: Bool {
         ProcessInfo.processInfo.arguments.contains("-ui-test")
     }
@@ -25,16 +26,24 @@ struct LoginView: View {
 
             VStack(spacing: 12) {
                 TextField("Email", text: $email)
-                    .textContentType(isUITest ? nil : .username)
+                    .textContentType(.username)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .textFieldStyle(.roundedBorder)
                     .accessibilityIdentifier("login-email")
-                SecureField("Password", text: $password)
-                    .textContentType(isUITest ? nil : .password)
-                    .textFieldStyle(.roundedBorder)
-                    .accessibilityIdentifier("login-password")
+                if isUITest {
+                    TextField("Password", text: $password)
+                        .textFieldStyle(.roundedBorder)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                        .accessibilityIdentifier("login-password")
+                } else {
+                    SecureField("Password", text: $password)
+                        .textContentType(.password)
+                        .textFieldStyle(.roundedBorder)
+                        .accessibilityIdentifier("login-password")
+                }
             }
             .padding(.top, 8)
 
