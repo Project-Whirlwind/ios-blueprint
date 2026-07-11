@@ -1,0 +1,54 @@
+{
+  "data": [
+    {
+      "id": "0b8f4a2e-1c3d-4e5f-8a9b-0c1d2e3f4a5b",
+      "title": "Coffee roaster comparison notes",
+      "subtitle": "Fellow vs Ikawa home units",
+      "body": "Fellow Aiden batch consistency is better for light roasts; the Ikawa profiles are easier to share. Next step: borrow J's Ikawa for a week and run the same Ethiopian lot through both.",
+      "tags": ["coffee", "research"],
+      "inserted_at": "2026-07-08T14:22:00Z",
+      "updated_at": "2026-07-09T09:10:00Z"
+    },
+    {
+      "id": "1c9e5b3f-2d4e-5f6a-9b0c-1d2e3f4a5b6c",
+      "title": "Article: SwiftUI navigation patterns",
+      "subtitle": "Shared from Safari",
+      "body": "NavigationStack with typed destinations beats the old NavigationLink pile. Worth a re-read before the next app.",
+      "tags": ["ios", "reading"],
+      "inserted_at": "2026-07-07T19:45:00Z",
+      "updated_at": "2026-07-07T19:45:00Z"
+    },
+    {
+      "id": "2d0f6c4a-3e5f-6a7b-0c1d-2e3f4a5b6c7d",
+      "title": "Garden bed layout for fall",
+      "subtitle": null,
+      "body": "Two beds of garlic, one of cover crop. Order seed garlic by mid-August.",
+      "tags": ["garden"],
+      "inserted_at": "2026-07-05T08:30:00Z",
+      "updated_at": "2026-07-05T11:12:00Z"
+    },
+    {
+      "id": "3e1a7d5b-4f6a-7b8c-1d2e-3f4a5b6c7d8e",
+      "title": "Book: The Design of Everyday Things",
+      "subtitle": "Recommended by M",
+      "body": null,
+      "tags": ["books"],
+      "inserted_at": "2026-07-02T21:05:00Z",
+      "updated_at": "2026-07-02T21:05:00Z"
+    },
+    {
+      "id": "4f2b8e6c-5a7b-8c9d-2e3f-4a5b6c7d8e9f",
+      "title": "Weekend hike: Skyline trail",
+      "subtitle": "10.4 km, moderate",
+      "body": "Parking fills by 9am. Bring the water filter; the creek crossing is running.",
+      "tags": ["outdoors"],
+      "inserted_at": "2026-06-28T16:40:00Z",
+      "updated_at": "2026-06-30T07:55:00Z"
+    }
+  ],
+  "meta": {
+    "total": 5,
+    "page": 1,
+    "per_page": 25
+  }
+}

@@ -1,0 +1,7 @@
+// Product configuration. Instantiation edits this file (see docs/INSTANTIATE.md).
+//
+// API_BASE_URL: base URL of the product backend, e.g. https://api.aliqua.app
+// NOTE: xcconfig treats "//" as a comment, so URLs need the $() escape:
+//   API_BASE_URL = https:/$()/api.aliqua.app
+// Empty means the app runs against the bundled mock API.
+API_BASE_URL =

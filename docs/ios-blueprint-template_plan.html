@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ios-blueprint Template — Implementation Plan</title>
+<style>
+  /* ── Theme tokens ── */
+  :root {
+    --bg:           #111827;
+    --surface:      #1e293b;
+    --surface-deep: #0f172a;
+    --border:       #334155;
+    --border-sub:   #1e293b;
+    --text:         #e2e8f0;
+    --text-muted:   #94a3b8;
+    --text-faint:   #64748b;
+    --heading:      #f8fafc;
+    --accent:       #818cf8;
+    --accent-dim:   #1e1b4b;
+    --green:        #4ade80;
+    --green-bg:     #052e16;
+    --amber:        #fbbf24;
+    --amber-bg:     #1c1007;
+    --red:          #f87171;
+    --red-bg:       #1c0808;
+    --blue:         #38bdf8;
+    --blue-bg:      #0c1a2e;
+    --code-text:    #93c5fd;
+    --code-key:     #86efac;
+    --code-val:     #fde68a;
+    --code-comment: #475569;
+  }
+  body.light {
+    --bg:           #ffffff;
+    --surface:      #f8fafc;
+    --surface-deep: #f1f5f9;
+    --border:       #cbd5e1;
+    --border-sub:   #e2e8f0;
+    --text:         #1e293b;
+    --text-muted:   #475569;
+    --text-faint:   #94a3b8;
+    --heading:      #0f172a;
+    --accent:       #6366f1;
+    --accent-dim:   #eef2ff;
+    --green:        #16a34a;
+    --green-bg:     #f0fdf4;
+    --amber:        #d97706;
+    --amber-bg:     #fffbeb;
+    --red:          #dc2626;
+    --red-bg:       #fef2f2;
+    --blue:         #0284c7;
+    --blue-bg:      #f0f9ff;
+    --code-text:    #4f46e5;
+    --code-key:     #16a34a;
+    --code-val:     #b45309;
+    --code-comment: #94a3b8;
+  }
+
+  /* ── Base ── */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 15px; background: var(--bg); color: var(--text); line-height: 1.7; transition: background 0.2s, color 0.2s; }
+  .page { max-width: 980px; margin: 0 auto; padding: 48px 24px 80px; }
+
+  /* ── Toggle ── */
+  .theme-toggle { position: fixed; top: 16px; right: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 5px 12px; font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all 0.15s; z-index: 100; }
+  .theme-toggle:hover { color: var(--text); border-color: var(--accent); }
+
+  /* ── Typography ── */
+  h1 { font-size: 24px; font-weight: 700; color: var(--heading); margin-bottom: 6px; }
+  .subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 40px; }
+  h2 { font-size: 16px; font-weight: 600; color: var(--heading); margin: 36px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border-sub); }
+  h3 { font-size: 15px; font-weight: 600; color: var(--text); margin: 20px 0 8px; }
+  p { color: var(--text-muted); margin-bottom: 12px; }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border-sub); margin-bottom: 28px; flex-wrap: wrap; }
+  .tab { padding: 9px 18px; cursor: pointer; font-size: 14px; color: var(--text-faint); border-bottom: 2px solid transparent; transition: all 0.15s; white-space: nowrap; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── Code ── */
+  pre { background: var(--surface-deep); border: 1px solid var(--border-sub); border-radius: 8px; padding: 18px; font-family: ui-monospace, "SF Mono", monospace; font-size: 13px; color: var(--code-text); overflow-x: auto; margin-bottom: 16px; line-height: 1.75; }
+  .comment { color: var(--code-comment); }
+  .key { color: var(--code-key); }
+  .val { color: var(--code-val); }
+  code { font-family: ui-monospace, "SF Mono", monospace; font-size: 13px; background: var(--surface); padding: 2px 6px; border-radius: 4px; color: var(--code-text); border: 1px solid var(--border-sub); }
+
+  /* ── Tables ── */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 20px; }
+  th { text-align: left; padding: 10px 14px; background: var(--surface-deep); color: var(--text-faint); font-weight: 600; border-bottom: 1px solid var(--border); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--border-sub); vertical-align: top; color: var(--text-muted); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface); }
+
+  /* ── Checklist ── */
+  .checklist { list-style: none; display: grid; gap: 8px; }
+  .checklist li { display: flex; gap: 12px; padding: 11px 16px; background: var(--surface); border: 1px solid var(--border-sub); border-radius: 8px; font-size: 14px; color: var(--text-muted); align-items: flex-start; }
+  .checklist li .box { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--border); flex-shrink: 0; margin-top: 3px; }
+
+  /* ── Tags ── */
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-left: 6px; vertical-align: middle; }
+  .tag.mb      { background: var(--blue-bg);    color: var(--blue); border: 1px solid #0c4a6e; }
+  .tag.new     { background: var(--accent-dim); color: var(--accent); border: 1px solid #312e81; }
+  .tag.blocker { background: var(--red-bg);     color: var(--red); border: 1px solid #7f1d1d; }
+  .tag.one-time{ background: var(--amber-bg);   color: #fb923c; border: 1px solid #7c2d12; }
+  .tag.test    { background: var(--green-bg);   color: var(--green); border: 1px solid #166534; }
+
+  /* ── Cards ── */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border-sub); border-radius: 10px; padding: 20px; }
+  .card h3 { margin-top: 0; font-size: 14px; }
+
+  /* ── Diagrams ── */
+  .diagram { background: var(--surface-deep); border: 1px solid var(--border-sub); border-radius: 10px; padding: 28px; overflow-x: auto; margin-bottom: 24px; }
+
+  /* ── Alerts ── */
+  .alert { background: var(--green-bg); border: 1px solid var(--green); border-left: 3px solid var(--green); border-radius: 8px; padding: 14px 18px; font-size: 14px; color: var(--green); margin-bottom: 18px; }
+  .alert.warn { background: var(--amber-bg); border-color: var(--amber); border-left-color: var(--amber); color: var(--amber); }
+  .alert.info { background: var(--blue-bg); border-color: var(--blue); border-left-color: var(--blue); color: var(--blue); }
+
+  /* ── Questions ── */
+  .questions { display: grid; gap: 14px; }
+  .question { background: var(--surface); border: 1px solid var(--border-sub); border-left: 3px solid var(--amber); border-radius: 8px; padding: 16px 18px; }
+  .question .q { font-size: 14px; color: var(--amber); font-weight: 600; margin-bottom: 6px; }
+  .question .context { font-size: 14px; color: var(--text-muted); }
+
+  /* ── Wireframe chrome ── */
+  .wf-frame { background: var(--surface-deep); border: 1px solid var(--border-sub); border-radius: 10px; overflow: hidden; margin-bottom: 24px; }
+  .wf-bar { height: 36px; background: var(--surface); border-bottom: 1px solid var(--border-sub); display: flex; align-items: center; padding: 0 14px; gap: 6px; }
+  .wf-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--border); }
+  .wf-title { font-size: 11px; color: var(--text-faint); margin-left: 8px; font-weight: 500; }
+  .wf-body { padding: 20px; display: flex; justify-content: center; }
+
+  /* iPhone-ish shell */
+  .phone { width: 340px; background: var(--bg); border: 1px solid var(--border); border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; height: 620px; }
+  .ph-status { height: 26px; display: flex; justify-content: space-between; align-items: center; padding: 0 18px; font-size: 10px; color: var(--text-faint); }
+  .ph-nav { padding: 6px 16px 10px; border-bottom: 1px solid var(--border-sub); display: flex; align-items: center; justify-content: space-between; }
+  .ph-nav .nav-title { font-size: 20px; font-weight: 700; color: var(--heading); }
+  .ph-nav .nav-action { font-size: 13px; color: var(--accent); font-weight: 500; }
+  .ph-nav.inline { padding-top: 10px; }
+  .ph-nav.inline .nav-title { font-size: 15px; }
+  .ph-back { font-size: 13px; color: var(--accent); }
+  .ph-content { flex: 1; overflow: hidden; padding: 0; display: flex; flex-direction: column; }
+  .ph-tabbar { height: 54px; border-top: 1px solid var(--border-sub); background: var(--surface); display: flex; }
+  .ph-tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; color: var(--text-faint); }
+  .ph-tab.active { color: var(--accent); }
+  .ph-tab .ico { width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid currentColor; }
+
+  .row { padding: 12px 16px; border-bottom: 1px solid var(--border-sub); }
+  .row .r-title { font-size: 14px; color: var(--text); font-weight: 600; }
+  .row .r-sub { font-size: 12px; color: var(--text-faint); }
+  .row .r-tags { margin-top: 4px; display: flex; gap: 4px; }
+  .chip { font-size: 10px; padding: 1px 7px; border-radius: 8px; background: var(--accent-dim); color: var(--accent); }
+  .search { margin: 10px 16px; padding: 7px 12px; border-radius: 9px; background: var(--surface); color: var(--text-faint); font-size: 13px; }
+
+  .field { margin: 8px 16px; padding: 11px 12px; border-radius: 9px; background: var(--surface); border: 1px solid var(--border-sub); font-size: 13px; color: var(--text-faint); }
+  .btn { margin: 14px 16px 0; padding: 11px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 600; text-align: center; }
+  .form-err { margin: 10px 16px 0; padding: 9px 12px; border-radius: 8px; background: var(--red-bg); border: 1px solid var(--red); color: var(--red); font-size: 12px; }
+
+  .set-group { margin: 14px 16px 0; border-radius: 10px; background: var(--surface); border: 1px solid var(--border-sub); overflow: hidden; }
+  .set-row { padding: 11px 14px; border-bottom: 1px solid var(--border-sub); font-size: 13px; color: var(--text); display: flex; justify-content: space-between; }
+  .set-row:last-child { border-bottom: none; }
+  .set-row .v { color: var(--text-faint); }
+  .set-row.danger { color: var(--red); }
+  .set-caption { margin: 6px 20px 0; font-size: 11px; color: var(--text-faint); }
+
+  .detail-body { padding: 14px 16px; font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+  .detail-meta { padding: 0 16px; font-size: 11px; color: var(--text-faint); }
+  .offline-banner { margin: 10px 16px 0; padding: 7px 12px; border-radius: 8px; background: var(--amber-bg); border: 1px solid var(--amber); color: var(--amber); font-size: 11px; text-align: center; }
+  .empty-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--text-faint); font-size: 13px; padding: 0 32px; text-align: center; }
+  .empty-state .big { font-size: 15px; font-weight: 600; color: var(--text-muted); }
+  .wf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 860px) { .wf-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<button class="theme-toggle" onclick="document.body.classList.toggle('light');this.textContent=document.body.classList.contains('light')?'Dark':'Light'">Light</button>
+<div class="page">
+  <h1>ios-blueprint Template — Implementation Plan</h1>
+  <p class="subtitle">Build the reusable iOS app template (Project-Whirlwind/ios-blueprint, issue mindblossom#97): a runnable SwiftUI placeholder app with token auth, read-through cache, and a mock API, that agents copy and diverge into the Aliqua and MindBlossom apps (Aliqua first).</p>
+
+  <div class="tabs">
+    <div class="tab active" onclick="show('overview',this)">Overview</div>
+    <div class="tab" onclick="show('wireframes',this)">Wireframes</div>
+    <div class="tab" onclick="show('arch',this)">Architecture</div>
+    <div class="tab" onclick="show('files',this)">File Map</div>
+    <div class="tab" onclick="show('checklist',this)">Checklist</div>
+  </div>
+
+  <!-- ─────────────────────────── OVERVIEW ─────────────────────────── -->
+  <div id="overview" class="panel active">
+    <div class="alert info">Design approved 2026-07-10 and committed at <code>mindblossom/docs/design/ios-blueprint/design.md</code> (branch <code>docs/ios-blueprint-design</code>). This plan covers building the template repo itself; instantiating the product apps is a later, separate effort per app, starting with Aliqua (aliqua.app, the Shelves rename), then MindBlossom (mindblossom.app).</div>
+
+    <h2>Goal</h2>
+    <p>A GitHub template repository containing a complete, runnable placeholder app ("Blueprint") that builds, tests, and runs in the iOS Simulator against a bundled mock API with zero backend. Teams and agents (Fable, Opus with Sonnet subagents) copy it, rename it via <code>docs/INSTANTIATE.md</code>, and develop each product app independently. No code is shared between apps after copying.</p>
+
+    <h2>Fixed decisions (from the approved design)</h2>
+    <table>
+      <tr><th>Area</th><th>Decision</th></tr>
+      <tr><td>Project definition</td><td>XcodeGen <code>project.yml</code>; generated <code>.xcodeproj</code> is gitignored. Agents never edit pbxproj.</td></tr>
+      <tr><td>UI</td><td>Vanilla SwiftUI + <code>@Observable</code> models, iOS 17 minimum, Swift 6 strict concurrency. No TCA, no MVVM ceremony.</td></tr>
+      <tr><td>Auth</td><td>JWT access token (15 min) + rotating refresh token (30 days) against <code>POST /v1/auth/token</code>, <code>POST /v1/auth/refresh</code>, <code>DELETE /v1/auth/token</code>. Keychain storage only.</td></tr>
+      <tr><td>Networking</td><td>URLSession + async/await + Codable. Zero third-party dependencies.</td></tr>
+      <tr><td>Offline</td><td>Read-through file cache (stale-while-revalidate), no sync engine, no offline mutation queue.</td></tr>
+      <tr><td>Tests</td><td>Swift Testing units (auth refresh, envelope decoding, cache) + one XCUITest smoke test against the mock.</td></tr>
+      <tr><td>Distribution</td><td>TestFlight (paid Apple Developer account, individual enrollment). App Store requirements filed as issues, not built.</td></tr>
+      <tr><td>Bundle IDs</td><td>Template placeholder <code>app.example.blueprint</code> (greppable, obviously fake). Instantiation sets the reverse domain: <code>app.aliqua</code> and <code>app.mindblossom</code>; future extensions nest under them (<code>app.aliqua.share</code>).</td></tr>
+      <tr><td>CI</td><td>Public repo + GitHub-hosted macOS runner: free on public repos, clean VM per run, nothing runs on the dev Mac. The template contains only mock fixtures, nothing sensitive.</td></tr>
+      <tr><td>Mock auth</td><td>MockAPIClient accepts any well-formed email/password and returns fixture tokens (documented in AGENTS.md).</td></tr>
+      <tr><td>Instantiation order</td><td>Aliqua first, then MindBlossom. Each app is developed independently after copying.</td></tr>
+    </table>
+
+    <h2>What v1 includes / excludes</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>In scope</h3>
+        <p>Tab shell (Items, Settings), login, generic item list + detail with create/edit/delete, token auth with refresh and keychain, read-through cache, mock API with fixtures, Makefile + CI + AGENTS.md + INSTANTIATE.md.</p>
+      </div>
+      <div class="card">
+        <h3>Designed on paper, built later (filed as issues)</h3>
+        <p>Share extension target, APNs push registration + device endpoint, contacts import UI (waits on mindblossom#63), App Store release requirements. Backend contract endpoints are filed against mindblossom and shelves.</p>
+      </div>
+    </div>
+
+    <h2>Definition of done</h2>
+    <p><code>make bootstrap &amp;&amp; make test &amp;&amp; make run</code> succeeds on a clean machine with Xcode installed: unit tests and the UI smoke test pass in CI, and the simulator shows a signed-in app browsing mock items with airplane-mode reads served from cache. An agent following INSTANTIATE.md can produce a renamed, branded, mock-backed app in one session.</p>
+  </div>
+
+  <!-- ─────────────────────────── WIREFRAMES ─────────────────────────── -->
+  <div id="wireframes" class="panel">
+    <p>The template ships four screens. They are deliberately plain: standard SwiftUI list/detail/settings idioms that each product restyles after copying. Placeholder content below uses MindBlossom-flavored entries to make the generic <code>Item</code> mapping concrete.</p>
+
+    <div class="wf-grid">
+      <div class="wf-frame">
+        <div class="wf-bar"><div class="wf-dot"></div><div class="wf-dot"></div><div class="wf-dot"></div><span class="wf-title">LoginView — shown full-screen when no valid session</span></div>
+        <div class="wf-body">
+          <div class="phone">
+            <div class="ph-status"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+            <div class="ph-content" style="justify-content:center">
+              <div style="text-align:center; margin-bottom:18px">
+                <div style="width:56px;height:56px;border-radius:14px;background:var(--accent-dim);border:1px solid var(--accent);margin:0 auto 10px"></div>
+                <div style="font-size:18px;font-weight:700;color:var(--heading)">Blueprint</div>
+                <div style="font-size:12px;color:var(--text-faint)">Sign in to your account</div>
+              </div>
+              <div class="field">email@example.com</div>
+              <div class="field">&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;</div>
+              <div class="form-err">Invalid email or password (error state, from APIError.message)</div>
+              <div class="btn">Sign In</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wf-frame">
+        <div class="wf-bar"><div class="wf-dot"></div><div class="wf-dot"></div><div class="wf-dot"></div><span class="wf-title">ItemListView — Items tab, cached + fresh</span></div>
+        <div class="wf-body">
+          <div class="phone">
+            <div class="ph-status"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+            <div class="ph-nav"><span class="nav-title">Items</span><span class="nav-action">＋ New</span></div>
+            <div class="ph-content">
+              <div class="offline-banner">Offline — showing cached data (only when fetch fails)</div>
+              <div class="search">Search</div>
+              <div class="row">
+                <div class="r-title">Coffee roaster comparison notes</div>
+                <div class="r-sub">Fellow vs Ikawa home units, Jul 8</div>
+                <div class="r-tags"><span class="chip">coffee</span><span class="chip">research</span></div>
+              </div>
+              <div class="row">
+                <div class="r-title">Article: SwiftUI navigation patterns</div>
+                <div class="r-sub">Shared from Safari, Jul 7</div>
+                <div class="r-tags"><span class="chip">ios</span><span class="chip">reading</span></div>
+              </div>
+              <div class="row">
+                <div class="r-title">Garden bed layout for fall</div>
+                <div class="r-sub">Edited Jul 5</div>
+                <div class="r-tags"><span class="chip">garden</span></div>
+              </div>
+              <div class="row">
+                <div class="r-title">Book: The Design of Everyday Things</div>
+                <div class="r-sub">Added Jul 2</div>
+                <div class="r-tags"><span class="chip">books</span></div>
+              </div>
+            </div>
+            <div class="ph-tabbar">
+              <div class="ph-tab active"><div class="ico"></div>Items</div>
+              <div class="ph-tab"><div class="ico"></div>Settings</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wf-frame">
+        <div class="wf-bar"><div class="wf-dot"></div><div class="wf-dot"></div><div class="wf-dot"></div><span class="wf-title">ItemDetailView — pushed on NavigationStack</span></div>
+        <div class="wf-body">
+          <div class="phone">
+            <div class="ph-status"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+            <div class="ph-nav inline"><span class="ph-back">&#8249; Items</span><span class="nav-title">Detail</span><span class="nav-action">Edit</span></div>
+            <div class="ph-content">
+              <div style="padding:14px 16px 0">
+                <div style="font-size:17px;font-weight:700;color:var(--heading)">Coffee roaster comparison notes</div>
+                <div class="r-tags" style="margin-top:6px"><span class="chip">coffee</span><span class="chip">research</span></div>
+              </div>
+              <div class="detail-body">Fellow Aiden batch consistency is better for light roasts; the Ikawa profiles are easier to share. Next step: borrow J's Ikawa for a week and run the same Ethiopian lot through both.</div>
+              <div class="detail-meta">Created Jul 8, 2026 &#183; Updated Jul 9, 2026</div>
+              <div style="flex:1"></div>
+              <div style="padding:0 16px 16px"><div style="padding:10px;border-radius:10px;border:1px solid var(--red);color:var(--red);font-size:13px;font-weight:600;text-align:center">Delete Item</div></div>
+            </div>
+            <div class="ph-tabbar">
+              <div class="ph-tab active"><div class="ico"></div>Items</div>
+              <div class="ph-tab"><div class="ico"></div>Settings</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wf-frame">
+        <div class="wf-bar"><div class="wf-dot"></div><div class="wf-dot"></div><div class="wf-dot"></div><span class="wf-title">SettingsView — account, diagnostics, sign out</span></div>
+        <div class="wf-body">
+          <div class="phone">
+            <div class="ph-status"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+            <div class="ph-nav"><span class="nav-title">Settings</span></div>
+            <div class="ph-content">
+              <div class="set-group">
+                <div class="set-row"><span>Account</span><span class="v">email@example.com</span></div>
+              </div>
+              <div class="set-group">
+                <div class="set-row"><span>API endpoint</span><span class="v">mock (in-memory)</span></div>
+                <div class="set-row"><span>Cached data</span><span class="v">14 items &#183; Clear</span></div>
+                <div class="set-row"><span>App version</span><span class="v">1.0 (1)</span></div>
+              </div>
+              <div class="set-caption">Diagnostics rows make mock/live state visible to testers and agents.</div>
+              <div class="set-group">
+                <div class="set-row danger"><span>Sign Out</span></div>
+              </div>
+              <div style="flex:1"></div>
+            </div>
+            <div class="ph-tabbar">
+              <div class="ph-tab"><div class="ico"></div>Items</div>
+              <div class="ph-tab active"><div class="ico"></div>Settings</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wf-frame">
+      <div class="wf-bar"><div class="wf-dot"></div><div class="wf-dot"></div><div class="wf-dot"></div><span class="wf-title">ItemListView — empty state (first launch against a fresh backend)</span></div>
+      <div class="wf-body">
+        <div class="phone" style="height:420px">
+          <div class="ph-status"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+          <div class="ph-nav"><span class="nav-title">Items</span><span class="nav-action">＋ New</span></div>
+          <div class="ph-content">
+            <div class="empty-state">
+              <div style="width:44px;height:44px;border-radius:12px;border:1.5px dashed var(--border)"></div>
+              <div class="big">No items yet</div>
+              <div>Tap ＋ New to create your first item.</div>
+            </div>
+          </div>
+          <div class="ph-tabbar">
+            <div class="ph-tab active"><div class="ico"></div>Items</div>
+            <div class="ph-tab"><div class="ico"></div>Settings</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────── ARCHITECTURE ─────────────────────────── -->
+  <div id="arch" class="panel">
+    <h2>Component layout</h2>
+    <div class="diagram">
+      <svg width="100%" viewBox="0 0 860 360" font-family="-apple-system, sans-serif" font-size="12">
+        <defs>
+          <marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#475569"/></marker>
+        </defs>
+        <!-- App region -->
+        <rect x="15" y="15" width="560" height="330" rx="12" fill="none" stroke="#334155" stroke-dasharray="5,4"/>
+        <text x="30" y="38" fill="#94a3b8" font-weight="600">iOS app (single target)</text>
+
+        <!-- Features -->
+        <rect x="35" y="55" width="180" height="120" rx="8" fill="#1e293b" stroke="#818cf8"/>
+        <text x="50" y="78" fill="#f1f5f9" font-weight="600">Features/ (SwiftUI)</text>
+        <text x="50" y="100" fill="#94a3b8">ItemListView / Detail</text>
+        <text x="50" y="118" fill="#94a3b8">LoginView</text>
+        <text x="50" y="136" fill="#94a3b8">SettingsView</text>
+        <text x="50" y="160" fill="#64748b" font-size="11">thin views over models</text>
+
+        <!-- Models -->
+        <rect x="35" y="205" width="180" height="90" rx="8" fill="#1e293b" stroke="#334155"/>
+        <text x="50" y="228" fill="#f1f5f9" font-weight="600">@Observable models</text>
+        <text x="50" y="248" fill="#94a3b8">ItemListModel</text>
+        <text x="50" y="266" fill="#94a3b8">AuthSession</text>
+
+        <!-- Core column -->
+        <rect x="290" y="55" width="130" height="70" rx="8" fill="#1e293b" stroke="#334155"/>
+        <text x="305" y="80" fill="#f1f5f9" font-weight="600">ResponseCache</text>
+        <text x="305" y="100" fill="#94a3b8" font-size="11">actor, JSON files</text>
+
+        <rect x="290" y="150" width="130" height="80" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+        <text x="305" y="175" fill="#f1f5f9" font-weight="600">APIClient</text>
+        <text x="305" y="193" fill="#94a3b8" font-size="11">protocol</text>
+        <text x="305" y="211" fill="#94a3b8" font-size="11">envelope + APIError</text>
+
+        <rect x="290" y="255" width="130" height="70" rx="8" fill="#1e293b" stroke="#334155"/>
+        <text x="305" y="280" fill="#f1f5f9" font-weight="600">KeychainStore</text>
+        <text x="305" y="300" fill="#94a3b8" font-size="11">tokens only</text>
+
+        <!-- Implementations -->
+        <rect x="450" y="90" width="110" height="60" rx="8" fill="#1e293b" stroke="#334155"/>
+        <text x="463" y="113" fill="#f1f5f9" font-weight="600">LiveAPIClient</text>
+        <text x="463" y="132" fill="#94a3b8" font-size="11">URLSession</text>
+
+        <rect x="450" y="190" width="110" height="60" rx="8" fill="#1e293b" stroke="#f59e0b"/>
+        <text x="461" y="213" fill="#f1f5f9" font-weight="600">MockAPIClient</text>
+        <text x="461" y="232" fill="#94a3b8" font-size="11">fixtures, mutable</text>
+
+        <!-- Backend -->
+        <rect x="640" y="80" width="190" height="90" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+        <text x="655" y="105" fill="#f1f5f9" font-weight="600">Phoenix backend</text>
+        <text x="655" y="125" fill="#94a3b8" font-size="11">/v1 JSON API + Guardian JWT</text>
+        <text x="655" y="143" fill="#94a3b8" font-size="11">(mindblossom, later shelves)</text>
+        <text x="655" y="161" fill="#f87171" font-size="11">does not exist yet — filed</text>
+
+        <rect x="640" y="200" width="190" height="60" rx="8" fill="#1e293b" stroke="#334155"/>
+        <text x="655" y="223" fill="#f1f5f9" font-weight="600">Resources/Fixtures/*.json</text>
+        <text x="655" y="243" fill="#94a3b8" font-size="11">seed data, bundled</text>
+
+        <!-- Arrows -->
+        <line x1="125" y1="175" x2="125" y2="205" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="215" y1="245" x2="290" y2="195" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="355" y1="150" x2="355" y2="125" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="355" y1="230" x2="355" y2="255" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="420" y1="175" x2="450" y2="130" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="420" y1="200" x2="450" y2="215" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="560" y1="120" x2="640" y2="120" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="560" y1="222" x2="640" y2="226" stroke="#475569" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+        <text x="575" y="108" fill="#94a3b8" font-size="11">Bearer JWT</text>
+      </svg>
+    </div>
+
+    <h2>Token refresh flow (the one non-trivial state machine)</h2>
+    <pre><span class="comment">// AuthSession.validAccessToken() — called by LiveAPIClient before each request</span>
+access token valid (&gt; 30s to expiry)  <span class="key">-&gt;</span> return it
+expired / near expiry                 <span class="key">-&gt;</span> POST /v1/auth/refresh (single-flight:
+                                         concurrent callers await one refresh task)
+refresh 2xx                           <span class="key">-&gt;</span> store rotated pair in Keychain, return new access
+refresh 401                           <span class="key">-&gt;</span> clear session, present LoginView
+request-level 401 after valid token   <span class="key">-&gt;</span> one refresh + one retry, then sign out</pre>
+
+    <h2>Read-through cache flow</h2>
+    <pre><span class="comment">// GET list/detail paths only; writes always go straight to the API</span>
+model.load()  <span class="key">-&gt;</span> cache.read(path)   <span class="val">-&gt;</span> publish cached items immediately (if any)
+              <span class="key">-&gt;</span> api.get(path)     <span class="val">-&gt;</span> publish fresh items, cache.write(path, data)
+fetch fails + cache hit               <span class="val">-&gt;</span> keep cached items, show offline banner
+sign out                              <span class="val">-&gt;</span> cache.wipe()</pre>
+
+    <h2>Mock vs live selection</h2>
+    <p>The composition root in <code>BlueprintApp.swift</code> picks the client: launch argument <code>-mock-api</code> (UI tests, previews, default scheme in the template) or <code>API_BASE_URL</code> from <code>Config.xcconfig</code> via Info.plist for live. The Settings screen surfaces which one is active.</p>
+  </div>
+
+  <!-- ─────────────────────────── FILE MAP ─────────────────────────── -->
+  <div id="files" class="panel">
+    <p>Everything is new (empty repo). Layout per the approved design; single app target plus test targets, folders not packages.</p>
+    <table>
+      <tr><th>Path</th><th>Contents</th></tr>
+      <tr><td><code>project.yml</code></td><td>XcodeGen manifest: App / Tests / UITests targets, iOS 17 target, Swift 6, xcconfig wiring, commented-out share-extension target block for later</td></tr>
+      <tr><td><code>Makefile</code></td><td><code>bootstrap</code>, <code>generate</code>, <code>build</code>, <code>test</code>, <code>run</code>, <code>format</code> (all headless via xcodebuild/simctl)</td></tr>
+      <tr><td><code>.gitignore</code>, <code>.swift-format</code></td><td>ignores <code>*.xcodeproj</code>, DerivedData; formatter config</td></tr>
+      <tr><td><code>.github/workflows/ci.yml</code></td><td>macOS runner: install xcodegen, generate, build, run unit + UI tests on a simulator, format check</td></tr>
+      <tr><td><code>App/BlueprintApp.swift</code></td><td>Entry point, composition root (client selection, AuthSession, cache wiring), RootView (login vs tabs)</td></tr>
+      <tr><td><code>App/Core/Models/</code></td><td><code>Item.swift</code>, <code>User.swift</code>, <code>Envelope.swift</code> (data/meta/error decoding), <code>APIError.swift</code></td></tr>
+      <tr><td><code>App/Core/API/</code></td><td><code>APIClient.swift</code> (protocol), <code>LiveAPIClient.swift</code>, <code>MockAPIClient.swift</code></td></tr>
+      <tr><td><code>App/Core/Auth/</code></td><td><code>AuthSession.swift</code>, <code>KeychainStore.swift</code>, <code>TokenPair.swift</code></td></tr>
+      <tr><td><code>App/Core/Cache/</code></td><td><code>ResponseCache.swift</code> (actor, JSON files in Application Support)</td></tr>
+      <tr><td><code>App/Features/Items/</code></td><td><code>ItemListView.swift</code>, <code>ItemListModel.swift</code>, <code>ItemDetailView.swift</code>, <code>ItemEditView.swift</code></td></tr>
+      <tr><td><code>App/Features/Auth/</code></td><td><code>LoginView.swift</code></td></tr>
+      <tr><td><code>App/Features/Settings/</code></td><td><code>SettingsView.swift</code></td></tr>
+      <tr><td><code>App/Resources/</code></td><td><code>Assets.xcassets</code>, <code>Config.xcconfig</code> (API_BASE_URL), <code>Fixtures/items.json</code>, <code>Fixtures/user.json</code></td></tr>
+      <tr><td><code>Tests/</code></td><td><code>AuthSessionTests.swift</code>, <code>EnvelopeTests.swift</code>, <code>ResponseCacheTests.swift</code>, <code>MockAPIClientTests.swift</code> (Swift Testing)</td></tr>
+      <tr><td><code>UITests/SmokeTests.swift</code></td><td>launch with <code>-mock-api</code>: sign in, list renders, open detail, create item</td></tr>
+      <tr><td><code>docs/INSTANTIATE.md</code></td><td>copy/rename/configure checklist (the 7-step procedure from the design)</td></tr>
+      <tr><td><code>AGENTS.md</code> (+ <code>CLAUDE.md</code> symlink)</td><td>headless build/test/run/log-capture commands, project conventions</td></tr>
+      <tr><td><code>README.md</code></td><td>what the template is, quickstart, link to design doc and INSTANTIATE.md</td></tr>
+    </table>
+  </div>
+
+  <!-- ─────────────────────────── CHECKLIST ─────────────────────────── -->
+  <div id="checklist" class="panel">
+    <div class="alert warn">Phase 0 is a hard blocker: this Mac has only Command Line Tools. Nothing builds until full Xcode is installed (~12 GB download).</div>
+
+    <h2>Phase 0 — Environment</h2>
+    <ul class="checklist">
+      <li><div class="box"></div>Install full Xcode (App Store or xcodes CLI), run <code>xcode-select -s</code>, accept license, install iOS 17+ simulator runtime <span class="tag one-time">one-time</span> <span class="tag blocker">blocker</span></li>
+      <li><div class="box"></div><code>brew install xcodegen</code>; verify <code>xcodegen --version</code> and <code>swift-format --version</code> <span class="tag one-time">one-time</span></li>
+      <li><div class="box"></div>Start Apple Developer Program enrollment (needed for TestFlight later, blocks nothing now) <span class="tag one-time">one-time</span></li>
+    </ul>
+
+    <h2>Phase 1 — Walking skeleton</h2>
+    <ul class="checklist">
+      <li><div class="box"></div>Scaffold repo: <code>project.yml</code>, <code>.gitignore</code>, <code>Makefile</code>, minimal <code>BlueprintApp.swift</code> with placeholder tab shell; <code>make run</code> shows the app in the simulator <span class="tag new">new</span></li>
+      <li><div class="box"></div>Add Tests/UITests targets with one trivial test each; <code>make test</code> green <span class="tag test">check</span></li>
+      <li><div class="box"></div>CI workflow building and testing on push; first commit pushed to <code>Project-Whirlwind/ios-blueprint</code> as a <strong>public</strong> repo, marked as template <span class="tag new">new</span></li>
+    </ul>
+
+    <h2>Phase 2 — Core: models, API client, mock</h2>
+    <ul class="checklist">
+      <li><div class="box"></div><code>Item</code>, <code>User</code>, <code>Envelope</code>, <code>APIError</code> with decoding tests against contract-shaped JSON <span class="tag test">check</span></li>
+      <li><div class="box"></div><code>APIClient</code> protocol + <code>MockAPIClient</code> seeded from <code>Fixtures/items.json</code>, supporting list/get/create/update/delete <span class="tag new">new</span></li>
+      <li><div class="box"></div><code>LiveAPIClient</code>: URLSession, bearer header, envelope decoding, Idempotency-Key on POST, typed errors <span class="tag new">new</span></li>
+    </ul>
+
+    <h2>Phase 3 — Auth</h2>
+    <ul class="checklist">
+      <li><div class="box"></div><code>KeychainStore</code> (Security API wrapper) <span class="tag new">new</span></li>
+      <li><div class="box"></div><code>AuthSession</code>: sign in/out, single-flight refresh, 401-retry-once; unit tests for the refresh state machine <span class="tag test">check</span></li>
+      <li><div class="box"></div><code>LoginView</code> + RootView gate (login vs tabs) wired to MockAPIClient's fake token endpoints <span class="tag new">new</span></li>
+    </ul>
+
+    <h2>Phase 4 — Features and cache</h2>
+    <ul class="checklist">
+      <li><div class="box"></div><code>ItemListView</code>/<code>ItemListModel</code> (search, empty state), <code>ItemDetailView</code>, <code>ItemEditView</code> (create/edit/delete) <span class="tag new">new</span></li>
+      <li><div class="box"></div><code>ResponseCache</code> actor + read-through wiring in ItemListModel; offline banner; wipe on sign-out; unit tests <span class="tag test">check</span></li>
+      <li><div class="box"></div><code>SettingsView</code>: account, mock/live indicator, cached-data clear, version, sign out <span class="tag new">new</span></li>
+    </ul>
+
+    <h2>Phase 5 — Proof and docs</h2>
+    <ul class="checklist">
+      <li><div class="box"></div>XCUITest smoke test: sign in, browse, open detail, create item, all against <code>-mock-api</code> <span class="tag test">check</span></li>
+      <li><div class="box"></div>Airplane-mode verification: launch, load, kill network, relaunch, cached items render (documented in AGENTS.md as a manual/simctl check) <span class="tag test">check</span></li>
+      <li><div class="box"></div><code>docs/INSTANTIATE.md</code>, <code>AGENTS.md</code> + <code>CLAUDE.md</code>, <code>README.md</code>; swift-format clean; CI green <span class="tag new">new</span></li>
+    </ul>
+
+    <h2>Phase 6 — Issues to file</h2>
+    <ul class="checklist">
+      <li><div class="box"></div>shelves (Aliqua): token auth endpoints and versioned JSON API following the platform envelope; first backend to expose the contract since Aliqua instantiates first <span class="tag mb">shelves</span></li>
+      <li><div class="box"></div>mindblossom: same contract (issue links #97, #65), designed with #65 so one API layer serves both <span class="tag mb">mindblossom</span></li>
+      <li><div class="box"></div>ios-blueprint: share extension, push notifications (APNs + <code>POST /v1/devices</code>), contacts import UI (#63), App Store release requirements (privacy manifest, encryption declaration, review pass, assets) <span class="tag new">new</span></li>
+    </ul>
+  </div>
+
+</div>
+<script>
+function show(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>
